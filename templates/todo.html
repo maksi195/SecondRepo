@@ -1,0 +1,42 @@
+{% extends "home.html" %}
+
+{% block todo_container %}
+<main class="container">
+    <hr>
+    <!-- Форма для добавления задачи -->
+    <section class="container-fluid">
+        <form method="post">
+            <div class="input-group mb-3">
+                <input type="text" name="item" value="{{ item }}" class="form-control" placeholder="Введите новую задачу..." aria-label="Add a todo" required>
+                <button class="btn btn-outline-primary" type="submit" id="button-addon2">Add Todo</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- Блок для отображения одной задачи -->
+    {% if todo %}
+    <article class="card container-fluid">
+        <br/>
+        <h4>Todo ID: {{ todo.id }} </h4>
+        <p>
+            <strong>Item: {{ todo.item }}</strong>
+        </p>
+    </article>
+    {% else %}
+    <!-- Блок для отображения списка всех задач -->
+    <section class="container-fluid">
+        <h2 align="center">Todos</h2>
+        <br>
+        <div class="card">
+            <ul class="list-group list-group-flush">
+                {% for todo in todos %}
+                <li class="list-group-item">
+                    {{ loop.index }}. <a href="/todo/{{ loop.index }}"> {{ todo.item }} </a>
+                </li>
+                {% endfor %}  <!-- В PDF тут была ошибка endif, правильно endfor -->
+            </ul>
+        </div>
+    </section>
+    {% endif %}
+</main>
+{% endblock %}
