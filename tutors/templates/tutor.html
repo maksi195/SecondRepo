@@ -2,30 +2,34 @@
 {% block title %}Кабинет репетитора{% endblock %}
 {% block header %}Кабинет репетитора{% endblock %}
 {% block content %}
-<div class="stats">
+<div class="main st">
   <div class="blk stat"><b>{{ stats.done }}</b><span>Проведено занятий</span></div>
   <div class="blk stat"><b>{{ stats.paid }} ₽</b><span>Оплачено</span></div>
   <div class="blk stat"><b>{{ profile.rating_avg if profile else 0 }}</b><span>Рейтинг ({{ profile.reviews_count if profile else 0 }} отзывов)</span></div>
   <div class="blk stat"><b>{{ stats.new }}</b><span>Новые заявки</span></div>
-</div>
-<main class="cols-tutor">
-  <div style="display:flex;flex-direction:column;gap:14px">
-    <div class="blk">
+  <div class="blk menu">
+    <p class="mh">Меню</p>
+    {% for label, href, on in side %}<a class="mi {{ 'on' if on }}" href="{{ href }}">{{ label }}</a>{% endfor %}
+  </div>
+  <div class="col c-3-10" style="grid-row:2">
+    <div class="blk" id="requests">
       <h2>Входящие заявки</h2>
       <table><tr><th>Ученик</th><th>Предмет</th><th>Желаемая дата</th><th>Формат</th><th>Действие</th></tr>
       {% for r in requests %}
         <tr><td>{{ r.student }}</td><td>{{ r.subject }}</td><td>{{ r.desired_at.strftime('%d.%m, %H:%M') }}</td><td>{{ formats[r.format] }}</td>
-          <td class="row">
+          <td>
+            <span class="line">
             {% if r.status == 'sent' %}
               <form class="inline" data-api="/api/requests/{{ r.id }}/accept"><button class="btn sm">Принять</button></form>
               <form class="inline" data-api="/api/requests/{{ r.id }}/reject"><button class="btn sm sec">Отклонить</button></form>
             {% else %}<span class="badge {{ badges[r.status] }}">{{ labels[r.status] }}</span>{% endif %}
             <a class="btn sm sec" href="/messages/{{ r.id }}">Сообщения</a>
+            </span>
           </td></tr>
       {% else %}<tr><td colspan="5" class="mut">Заявок нет</td></tr>{% endfor %}
       </table>
     </div>
-    <div class="blk">
+    <div class="blk" id="lessons">
       <h2>Занятия</h2>
       <table><tr><th>Ученик</th><th>Дата</th><th>Статус</th><th>Действие</th></tr>
       {% for b in bookings %}
@@ -35,37 +39,43 @@
       {% else %}<tr><td colspan="4" class="mut">Занятий нет</td></tr>{% endfor %}
       </table>
     </div>
-    <form class="blk" data-api="/api/catalog/my-profile" data-method="PUT">
+    <form class="blk" id="profile" data-api="/api/catalog/my-profile" data-method="PUT">
       <h2>Профиль {% if profile %}<span class="badge {{ badges[profile.status] }}">{{ labels[profile.status] }}</span>{% endif %}</h2>
       <label>Описание<textarea name="description" rows="2">{{ profile.description if profile }}</textarea></label>
-      <div class="row"><label style="flex:1">Фото<input name="photo" value="{{ profile.photo if profile }}"></label>
+      <div class="line"><label style="flex:1">Фото<input name="photo" value="{{ profile.photo if profile }}"></label>
         <label style="flex:1">Опыт, лет<input name="experience_years" type="number" data-type="int" value="{{ profile.experience_years if profile else 0 }}"></label></div>
       <button class="btn">Сохранить профиль</button>
     </form>
   </div>
-  <div style="display:flex;flex-direction:column;gap:14px">
-    <div class="blk list">
-      <h2>Расписание доступности</h2>
-      {% for s in slots %}<div class="row"><span>{{ days[s.day_of_week] }}</span><span class="mut" style="margin-left:auto">{{ s.time_from.strftime('%H:%M') }}–{{ s.time_to.strftime('%H:%M') }}</span>
-        <form class="inline" data-api="/api/catalog/my-profile/slots/{{ s.id }}" data-method="DELETE"><button class="btn sm sec">×</button></form></div>{% endfor %}
+  <div class="col c-10-13" style="grid-row:2">
+    <div class="blk" id="schedule">
+      <h3>Расписание доступности</h3>
+      <ul class="lst sm">
+        {% for s in slots %}<li><span>{{ days[s.day_of_week] }}</span><span class="mut" style="margin-left:auto">{{ s.time_from.strftime('%H:%M') }}–{{ s.time_to.strftime('%H:%M') }}</span>
+          <form class="inline" data-api="/api/catalog/my-profile/slots/{{ s.id }}" data-method="DELETE"><button class="btn sm sec">×</button></form></li>
+        {% else %}<li class="mut">Слотов нет</li>{% endfor %}
+      </ul>
       {% if profile %}
       <form data-api="/api/catalog/my-profile/slots" style="margin-top:8px">
         <select name="day_of_week" data-type="int">{% for d in days %}<option value="{{ loop.index0 }}">{{ d }}</option>{% endfor %}</select>
-        <div class="row" style="margin:6px 0"><input type="time" name="time_from" required style="flex:1"><input type="time" name="time_to" required style="flex:1"></div>
+        <div class="line" style="margin:6px 0"><input type="time" name="time_from" required style="flex:1;min-width:0"><input type="time" name="time_to" required style="flex:1;min-width:0"></div>
         <button class="btn sec" style="width:100%">Добавить слот</button>
       </form>{% endif %}
     </div>
-    <div class="blk list">
-      <h2>Мои услуги</h2>
-      {% for s in services %}<div>{{ s.subject }} · {{ formats[s.format] }} · {{ s.price }} ₽ {% if not s.active %}<span class="badge cancel">Скрыта</span>{% endif %}</div>{% endfor %}
+    <div class="blk fill" id="services">
+      <h3>Мои услуги</h3>
+      <ul class="lst sm">
+        {% for s in services %}<li><span>{{ s.subject }} · {{ formats[s.format] }}</span><span class="price">{{ s.price }} ₽</span>{% if not s.active %}<span class="badge cancel">Скрыта</span>{% endif %}</li>{% endfor %}
+      </ul>
+      <div class="grow"></div>
       {% if profile %}
       <form data-api="/api/catalog/my-profile/services" style="margin-top:8px">
         <input name="subject" placeholder="Предмет" required>
-        <div class="row" style="margin:6px 0"><select name="format" style="flex:1"><option value="online">Онлайн</option><option value="offline">Очно</option></select>
-          <input name="price" type="number" data-type="int" placeholder="Цена" required style="flex:1"></div>
+        <div class="line" style="margin:6px 0"><select name="format" style="flex:1;min-width:0"><option value="online">Онлайн</option><option value="offline">Очно</option></select>
+          <input name="price" type="number" data-type="int" placeholder="Цена" required style="flex:1;min-width:0"></div>
         <button class="btn sec" style="width:100%">Добавить услугу</button>
       </form>{% endif %}
     </div>
   </div>
-</main>
+</div>
 {% endblock %}

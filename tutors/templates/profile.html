@@ -2,8 +2,8 @@
 {% block title %}{{ t.full_name }}{% endblock %}
 {% block header %}Профиль репетитора{% endblock %}
 {% block content %}
-<main class="cols-cab">
-  <div style="display:flex;flex-direction:column;gap:14px">
+<div class="main">
+  <div class="col c-1-9">
     <div class="blk">
       <h2>{{ t.full_name }}</h2>
       <p>{{ t.description }}</p>
@@ -12,22 +12,26 @@
     <div class="blk">
       <h2>Услуги</h2>
       <table><tr><th>Предмет</th><th>Формат</th><th>Цена</th></tr>
-        {% for s in t.services %}<tr><td>{{ s.subject }}</td><td>{{ formats[s.format] }}</td><td>{{ s.price }} ₽</td></tr>{% endfor %}
+        {% for s in t.services %}<tr><td>{{ s.subject }}</td><td>{{ formats[s.format] }}</td><td class="price">{{ s.price }} ₽</td></tr>{% endfor %}
       </table>
     </div>
-    <div class="blk list">
+    <div class="blk fill">
       <h2>Отзывы</h2>
-      {% for r in t.reviews %}<div>★ {{ r.rating }} — {{ r.text }} <span class="mut">({{ r.student }})</span></div>
-      {% else %}<div class="mut">Отзывов пока нет</div>{% endfor %}
+      <ul class="lst">
+        {% for r in t.reviews %}<li><span>★ {{ r.rating }} — {{ r.text }}</span><span class="mut">{{ r.student }}</span></li>
+        {% else %}<li class="mut">Отзывов пока нет</li>{% endfor %}
+      </ul>
     </div>
   </div>
-  <div style="display:flex;flex-direction:column;gap:14px">
-    <div class="blk list">
-      <h2>Расписание доступности</h2>
-      {% for s in t.slots %}<div class="row"><span>{{ days[s.day_of_week] }}</span><span class="mut" style="margin-left:auto">{{ s.time_from }}–{{ s.time_to }}</span></div>{% endfor %}
-    </div>
+  <div class="col c-9-13">
     <div class="blk">
-      <h2>Заявка на занятие</h2>
+      <h3>Расписание доступности</h3>
+      <ul class="lst sm">
+        {% for s in t.slots %}<li><span>{{ days[s.day_of_week] }}</span><span class="mut">{{ s.time_from }}–{{ s.time_to }}</span></li>{% endfor %}
+      </ul>
+    </div>
+    <div class="blk fill">
+      <h3>Заявка на занятие</h3>
       {% if user and user.role == 'student' %}
       <form data-api="/api/requests/" data-next="/cabinet">
         <label>Услуга<select name="service_id" data-type="int">
@@ -35,10 +39,10 @@
         </select></label>
         <label>Желаемые дата и время<input type="datetime-local" name="desired_at" required></label>
         <label>Комментарий<textarea name="comment" rows="2"></textarea></label>
-        <button class="btn" style="width:100%">Отправить заявку</button>
+        <button class="btn big" style="width:100%">Отправить заявку</button>
       </form>
       {% else %}<p class="mut">Чтобы отправить заявку, войдите как ученик.</p>{% endif %}
     </div>
   </div>
-</main>
+</div>
 {% endblock %}

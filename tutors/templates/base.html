@@ -8,24 +8,17 @@
 </head>
 <body>
 <div class="page">
-  <div class="top">
-    <div class="logo">Репетиторство</div>
-    <div><h1>{% block header %}{% endblock %}</h1></div>
-    <div class="uname">{% if user %}{{ user.full_name }}{% else %}Гость{% endif %}</div>
+  <div class="blk dk logo-b"><b class="logo">Репетиторство</b></div>
+  <div class="blk dk hdr-b"><h1>{% block header %}{% endblock %}</h1></div>
+  <div class="blk dk usr-b"><span class="uname">{% if user %}{{ user.full_name }}{% else %}Гость{% endif %}</span></div>
+  <div class="blk dk nv">
+    <nav>
+      {% for label, href, on in nav %}<a href="{{ href }}" class="{{ 'on' if on }}">{{ label }}</a>{% endfor %}
+      {% if user %}<a href="#" onclick="fetch('/api/auth/logout',{method:'POST'}).then(()=>location.href='/catalog')">Выход</a>{% endif %}
+    </nav>
   </div>
-  <nav>
-    <a href="/catalog" class="{{ 'on' if active == 'catalog' }}">Поиск репетиторов</a>
-    {% if user %}
-      <a href="/cabinet" class="{{ 'on' if active == 'cabinet' }}">
-        {% if user.role == 'student' %}Мои занятия{% elif user.role == 'tutor' %}Кабинет репетитора{% else %}Администрирование{% endif %}
-      </a>
-      <a href="#" onclick="fetch('/api/auth/logout',{method:'POST'}).then(()=>location.href='/catalog')">Выход</a>
-    {% else %}
-      <a href="/login" class="{{ 'on' if active == 'login' }}">Вход и регистрация</a>
-    {% endif %}
-  </nav>
   {% block content %}{% endblock %}
-  <footer>Платформа для предоставления услуг репетиторства © 2026</footer>
+  <div class="blk dk ftr-b"><p>Платформа для предоставления услуг репетиторства © 2026</p></div>
 </div>
 <div id="toast"></div>
 <script src="{{ url_for('static', path='app.js') }}"></script>

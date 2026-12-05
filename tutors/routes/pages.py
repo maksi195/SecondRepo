@@ -35,8 +35,30 @@ BADGES = {"awaiting_payment": "wait", "pending": "wait", "sent": "wait", "pendin
 templates.env.globals.update(days=DAYS, formats=FORMATS, roles=ROLES, labels=LABELS, badges=BADGES)
 
 
+TUTOR_MENU = [("Заявки", "requests"), ("Занятия", "lessons"), ("Расписание", "schedule"),
+              ("Мои услуги", "services"), ("Профиль", "profile")]
+ADMIN_MENU = [("Пользователи", "users"), ("Модерация контента", "moderation"), ("Журнал модерации", "log")]
+
+
+def menus(user: Optional[User], active: Optional[str]):
+    """Пункты верхнего меню и бокового меню кабинета (как на макетах «Интерфейсы»)."""
+    if user is None:
+        return [("Поиск репетиторов", "/catalog", active == "catalog"),
+                ("Вход и регистрация", "/login", active == "login")], []
+    if user.role == "student":
+        return [("Поиск репетиторов", "/catalog", active == "catalog"),
+                ("Мои занятия", "/cabinet", active == "cabinet")], []
+    items = TUTOR_MENU if user.role == "tutor" else ADMIN_MENU
+    cab = [(label, "/cabinet#" + anchor, active == "cabinet" and i == 0) for i, (label, anchor) in enumerate(items)]
+    if active == "cabinet":
+        return cab + [("Поиск репетиторов", "/catalog", False)], cab
+    return [("Поиск репетиторов", "/catalog", active == "catalog"), (ROLES[user.role], "/cabinet", False)], []
+
+
 def render(request: Request, name: str, user: Optional[User], status_code: int = 200, **ctx):
-    return templates.TemplateResponse(request, name, {"user": user, **ctx}, status_code=status_code)
+    nav, side = menus(user, ctx.get("active"))
+    return templates.TemplateResponse(request, name, {"user": user, "nav": nav, "side": side, **ctx},
+                                      status_code=status_code)
 
 
 def error(request: Request, user, code: int, title: str, text: str):
@@ -160,7 +182,7 @@ def messages_page(request_id: int, request: Request, user=Depends(optional_user)
     d = session.exec(select(Dialog).where(Dialog.request_id == req.id)).first()
     msgs = session.exec(select(Message).where(Message.dialog_id == d.id).order_by(Message.id)).all() if d else []
     other = name_of(session, req.tutor_id if user.id == req.student_id else req.student_id)
-    return render(request, "messages.html", user, active="cabinet", req=req, messages=msgs, other=other)
+    return render(request, "messages.html", user, active="other", req=req, messages=msgs, other=other)
 
 
 @page_router.get("/pay/{gateway_id}")
@@ -168,4 +190,4 @@ def gateway_page(gateway_id: str, request: Request, user=Depends(optional_user),
     p = session.exec(select(Payment).where(Payment.gateway_id == gateway_id)).first()
     if not p:
         return error(request, user, 404, "Платёж не найден", "Ссылка на оплату недействительна.")
-    return render(request, "gateway.html", user, active="cabinet", payment=p, event_id="evt-" + secrets.token_hex(4))
+    return render(request, "gateway.html", user, active="other", payment=p, event_id="evt-" + secrets.token_hex(4))

@@ -2,6 +2,11 @@
 {% block title %}Ошибка{% endblock %}
 {% block header %}{{ title }}{% endblock %}
 {% block content %}
-<main><div class="blk alert"><h2 style="color:#C0392B">{{ title }}</h2><p>{{ text }}</p>
-  {% if code == 401 %}<a class="btn" href="/login">Войти</a>{% else %}<a class="btn" href="/catalog">В каталог</a>{% endif %}</div></main>
+<div class="main" style="align-content:start">
+  <div class="blk alert c-4-10">
+    <h2 class="red">{{ title }}</h2>
+    <p>{{ text }}</p>
+    <div style="margin-top:8px">{% if code == 401 %}<a class="btn" href="/login">Войти</a>{% else %}<a class="btn" href="/catalog">В каталог</a>{% endif %}</div>
+  </div>
+</div>
 {% endblock %}
