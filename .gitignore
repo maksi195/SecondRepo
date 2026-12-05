@@ -2,3 +2,8 @@ venv/
 .env
 __pycache__/
 store/
+
+# tutors (ЛР2, ПР10, ПР11)
+tutors/*.db
+tutors/reports/
+.pytest_cache/
