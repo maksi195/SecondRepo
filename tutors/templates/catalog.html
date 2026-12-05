@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Поиск репетитора{% endblock %}
+{% block header %}Поиск репетитора{% endblock %}
+{% block content %}
+<main class="cols-search">
+  <form class="blk" method="get" action="/catalog">
+    <h2>Фильтры</h2>
+    <label>Предмет
+      <select name="subject">
+        <option value="">Любой</option>
+        {% for s in subjects %}<option {{ 'selected' if s == f.subject }}>{{ s }}</option>{% endfor %}
+      </select></label>
+    <label>Формат занятий
+      <select name="format">
+        <option value="">Любой</option>
+        <option value="online" {{ 'selected' if f.format == 'online' }}>Онлайн</option>
+        <option value="offline" {{ 'selected' if f.format == 'offline' }}>Очно</option>
+      </select></label>
+    <label>Цена за занятие до, ₽<input name="max_price" type="number" value="{{ f.max_price or '' }}"></label>
+    <label>День недели
+      <select name="day">
+        <option value="">Любой</option>
+        {% for d in days %}<option value="{{ loop.index0 }}" {{ 'selected' if f.day == loop.index0 }}>{{ d }}</option>{% endfor %}
+      </select></label>
+    <label>Сортировать
+      <select name="sort">
+        <option value="rating" {{ 'selected' if f.sort == 'rating' }}>по рейтингу</option>
+        <option value="price" {{ 'selected' if f.sort == 'price' }}>по цене</option>
+        <option value="experience" {{ 'selected' if f.sort == 'experience' }}>по опыту</option>
+      </select></label>
+    <button class="btn" style="width:100%">Найти</button>
+  </form>
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <div class="blk"><b>Найдено репетиторов: {{ tutors|length }}</b></div>
+    <div class="cards">
+      {% for t in tutors %}
+      <div class="blk card">
+        <h3>{{ t.full_name }}</h3>
+        <div class="mut">{% for s in t.services %}{{ s.subject }} · {{ formats[s.format] }}{% if not loop.last %}; {% endif %}{% endfor %}</div>
+        <div>{% for s in t.slots %}{{ days[s.day_of_week] }} {{ s.time_from }}–{{ s.time_to }}{% if not loop.last %}, {% endif %}{% endfor %}</div>
+        <div class="mut">★ {{ t.rating_avg }} · {{ t.reviews_count }} отзывов · опыт {{ t.experience_years }} лет</div>
+        <div class="price">от {{ t.min_price }} ₽/занятие</div>
+        <a class="btn" href="/tutor/{{ t.id }}">Открыть профиль</a>
+      </div>
+      {% else %}
+      <div class="blk">Совпадений нет, расширьте критерии поиска.</div>
+      {% endfor %}
+    </div>
+  </div>
+</main>
+{% endblock %}

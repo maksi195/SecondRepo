@@ -1,6 +1,6 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
-from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 import uvicorn
 from database.connection import conn
 from services.seed import seed
@@ -11,6 +11,7 @@ from routes.payments import payment_router
 from routes.messages import message_router, review_router
 from routes.admin import admin_router
 from routes.notifications import notification_router
+from routes.pages import page_router
 
 
 @asynccontextmanager
@@ -31,10 +32,9 @@ app.include_router(review_router, prefix="/api/reviews")
 app.include_router(admin_router, prefix="/api/admin")
 app.include_router(notification_router, prefix="/api/notifications")
 
-
-@app.get("/", include_in_schema=False)
-async def home():
-    return RedirectResponse(url="/docs")
+# ПР10: статические файлы (CSS, JS) и страницы на Jinja2
+app.mount("/static", StaticFiles(directory="static"), name="static")
+app.include_router(page_router)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Администрирование{% endblock %}
+{% block header %}Администрирование и модерация{% endblock %}
+{% block content %}
+<div class="stats">
+  <div class="blk stat"><b>{{ users|length }}</b><span>Пользователей</span></div>
+  <div class="blk stat"><b>{{ tutors_count }}</b><span>Репетиторов</span></div>
+  <div class="blk stat"><b>{{ summary.lessons_done }}</b><span>Проведено занятий</span></div>
+  <div class="blk stat"><b>{{ summary.payments_sum }} ₽</b><span>Оплат</span></div>
+</div>
+<main class="cols-cab" style="grid-template-columns:1fr 1fr">
+  <div class="blk">
+    <h2>Пользователи</h2>
+    <table><tr><th>ФИО</th><th>Роль</th><th>Статус</th><th>Действие</th></tr>
+    {% for u in users %}
+      <tr><td>{{ u.full_name }}</td><td>{{ roles[u.role] }}</td>
+        <td><span class="badge {{ badges[u.status] }}">{{ labels[u.status] }}</span></td>
+        <td>{% if u.id != user.id %}
+          {% if u.status == 'active' %}<form class="inline" data-api="/api/admin/users/{{ u.id }}/block"><button class="btn sm red">Заблокировать</button></form>
+          {% elif u.status == 'blocked' %}<form class="inline" data-api="/api/admin/users/{{ u.id }}/unblock"><button class="btn sm sec">Разблокировать</button></form>{% endif %}
+        {% endif %}</td></tr>
+    {% endfor %}
+    </table>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <div class="blk">
+      <h2>Верификация профилей</h2>
+      <table><tr><th>Репетитор</th><th>Описание</th><th>Решение</th></tr>
+      {% for p in pending %}
+        <tr><td>{{ p.full_name }}</td><td>{{ p.description }}</td>
+          <td class="row">
+            <form class="inline" data-api="/api/admin/profiles/{{ p.id }}/verify"><input type="hidden" name="decision" value="publish"><button class="btn sm">Опубликовать</button></form>
+            <form class="inline" data-api="/api/admin/profiles/{{ p.id }}/verify"><input type="hidden" name="decision" value="hide"><button class="btn sm sec">Скрыть</button></form>
+          </td></tr>
+      {% else %}<tr><td colspan="3" class="mut">Нет профилей на проверке</td></tr>{% endfor %}
+      </table>
+    </div>
+    <div class="blk">
+      <h2>Модерация отзывов</h2>
+      <table><tr><th>Отзыв</th><th>Статус</th><th>Действие</th></tr>
+      {% for r in reviews %}
+        <tr><td>★ {{ r.rating }} — {{ r.text }}</td><td><span class="badge {{ badges[r.status] }}">{{ labels[r.status] }}</span></td>
+          <td>{% if r.status == 'published' %}<form class="inline" data-api="/api/admin/review/{{ r.id }}/hide"><button class="btn sm sec">Скрыть контент</button></form>{% endif %}</td></tr>
+      {% else %}<tr><td colspan="3" class="mut">Отзывов нет</td></tr>{% endfor %}
+      </table>
+    </div>
+    <div class="blk list">
+      <h2>Журнал модерации</h2>
+      {% for l in log %}<div class="mut">{{ l.created_at.strftime('%d.%m.%Y %H:%M') }} · {{ l.object_type }} №{{ l.object_id }} · {{ l.action }}</div>
+      {% else %}<div class="mut">Записей нет</div>{% endfor %}
+    </div>
+  </div>
+</main>
+{% endblock %}

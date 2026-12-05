@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Оплата{% endblock %}
+{% block header %}Платёжный шлюз (учебный){% endblock %}
+{% block content %}
+<main style="grid-template-columns:480px;justify-content:center">
+  <div class="blk">
+    <h2>Оплата брони №{{ payment.booking_id }}</h2>
+    <p class="price">{{ payment.amount }} ₽</p>
+    <p class="mut">Демонстрационная страница: денежные переводы не выполняются, шлюз только присылает callback.</p>
+    <div class="row">
+      <form class="inline" data-api="/api/payments/callback" data-next="/cabinet">
+        <input type="hidden" name="gateway_id" value="{{ payment.gateway_id }}"><input type="hidden" name="event_id" value="{{ event_id }}">
+        <input type="hidden" name="result" value="success"><button class="btn">Оплатить</button></form>
+      <form class="inline" data-api="/api/payments/callback" data-next="/cabinet">
+        <input type="hidden" name="gateway_id" value="{{ payment.gateway_id }}"><input type="hidden" name="event_id" value="{{ event_id }}-f">
+        <input type="hidden" name="result" value="failed"><button class="btn red">Отказ</button></form>
+    </div>
+  </div>
+</main>
+{% endblock %}

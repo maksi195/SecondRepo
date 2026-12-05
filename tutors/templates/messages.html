@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Сообщения{% endblock %}
+{% block header %}Сообщения по заявке №{{ req.id }}{% endblock %}
+{% block content %}
+<main>
+  <div class="blk">
+    <h2>{{ other }}</h2>
+    {% for m in messages %}
+      <div class="msg {{ 'me' if m.sender_id == user.id }}">{{ m.text }}<div class="mut">{{ m.created_at.strftime('%d.%m %H:%M') }}</div></div>
+    {% else %}<p class="mut">Сообщений пока нет</p>{% endfor %}
+    <form class="row" data-api="/api/requests/{{ req.id }}/messages" style="margin-top:10px">
+      <input name="text" placeholder="Введите сообщение" style="flex:1"><button class="btn">Отправить</button>
+    </form>
+  </div>
+</main>
+{% endblock %}

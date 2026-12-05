@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} — Репетиторство</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <div class="logo">Репетиторство</div>
+    <div><h1>{% block header %}{% endblock %}</h1></div>
+    <div class="uname">{% if user %}{{ user.full_name }}{% else %}Гость{% endif %}</div>
+  </div>
+  <nav>
+    <a href="/catalog" class="{{ 'on' if active == 'catalog' }}">Поиск репетиторов</a>
+    {% if user %}
+      <a href="/cabinet" class="{{ 'on' if active == 'cabinet' }}">
+        {% if user.role == 'student' %}Мои занятия{% elif user.role == 'tutor' %}Кабинет репетитора{% else %}Администрирование{% endif %}
+      </a>
+      <a href="#" onclick="fetch('/api/auth/logout',{method:'POST'}).then(()=>location.href='/catalog')">Выход</a>
+    {% else %}
+      <a href="/login" class="{{ 'on' if active == 'login' }}">Вход и регистрация</a>
+    {% endif %}
+  </nav>
+  {% block content %}{% endblock %}
+  <footer>Платформа для предоставления услуг репетиторства © 2026</footer>
+</div>
+<div id="toast"></div>
+<script src="{{ url_for('static', path='app.js') }}"></script>
+</body>
+</html>

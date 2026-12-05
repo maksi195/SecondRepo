@@ -1,0 +1,47 @@
+/* Палитра и блоки по макетам ПР7 «Интерфейсы» */
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#F4F6F8;color:#1E2A35;font-size:14px;line-height:1.5}
+a{color:#2980B9;text-decoration:none}
+.page{max-width:1360px;margin:0 auto;padding:16px 28px;display:flex;flex-direction:column;gap:12px;min-height:100vh}
+.top{display:grid;grid-template-columns:200px 1fr 200px;gap:14px}
+.top>div{background:#2C3E50;color:#fff;border-radius:8px;padding:12px 16px;display:flex;align-items:center}
+.logo{justify-content:center;font-weight:bold;font-size:17px}
+.top h1{font-size:22px;margin:0}
+.uname{justify-content:center;font-size:14px}
+nav{background:#34495E;border-radius:8px;padding:10px 16px}
+nav a{color:#ECF0F1;margin-right:28px;padding:4px 0}
+nav a.on{border-bottom:2px solid #F1C40F;font-weight:bold}
+main{flex:1;display:grid;gap:14px}
+.cols-search{grid-template-columns:260px 1fr}
+.cols-cab{grid-template-columns:1fr 320px}
+.cols-tutor{grid-template-columns:1fr 320px}
+.blk{background:#fff;border:1px solid #D5DCE3;border-radius:8px;padding:14px 16px}
+.blk h2{font-size:18px;margin:0 0 10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{text-align:center}.stat b{display:block;font-size:22px;color:#2C3E50}.stat span{font-size:12px;color:#6B7785}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{display:flex;flex-direction:column;gap:4px}
+.card h3{font-size:16px;margin:0}
+.mut{color:#6B7785;font-size:13px}
+.price{font-weight:bold;font-size:15px;color:#2C3E50}
+.btn{display:inline-block;text-align:center;padding:8px 16px;border-radius:6px;background:#2980B9;color:#fff;font-weight:bold;font-size:14px;border:0;cursor:pointer;white-space:nowrap}
+.btn.sm{padding:4px 10px;font-size:12px}
+.btn.sec{background:#fff;color:#2980B9;border:1px solid #2980B9}
+.btn.red{background:#C0392B}
+.badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:bold;white-space:nowrap}
+.badge.wait{background:#FDEBD0;color:#9A5B00}.badge.ok{background:#D5F5E3;color:#1D6F42}
+.badge.cancel{background:#E5E8EB;color:#566573}.badge.err{background:#FDECEA;color:#922B21}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#566573;margin-bottom:8px}
+select,input,textarea{font:inherit;font-size:14px;padding:6px 8px;border:1px solid #D5DCE3;border-radius:6px;background:#fff;color:#1E2A35;width:100%}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{background:#2C3E50;color:#fff;text-align:left;padding:8px}
+td{padding:8px;border-bottom:1px solid #E3E8ED;vertical-align:middle}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.list>div{padding:8px 0;border-bottom:1px solid #E3E8ED}
+.alert{border-left:5px solid #C0392B;background:#FDECEA}
+.inline{display:inline-flex;gap:6px;align-items:center;margin:0}
+.inline input,.inline select{width:auto}
+.msg{padding:6px 10px;border-radius:8px;background:#E8EEF4;margin:6px 0;max-width:70%}
+.msg.me{background:#D6EAF8;margin-left:auto}
+footer{background:#2C3E50;color:#fff;border-radius:8px;padding:10px;text-align:center;font-size:12px}
+#toast{position:fixed;right:20px;bottom:20px;padding:10px 16px;border-radius:6px;background:#2C3E50;color:#fff;display:none}

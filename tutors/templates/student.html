@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Мои занятия{% endblock %}
+{% block header %}Мои занятия: брони и оплата{% endblock %}
+{% block content %}
+<main class="cols-cab">
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <div class="blk">
+      <h2>Мои бронирования</h2>
+      <table><tr><th>Занятие</th><th>Цена</th><th>Статус</th><th>Действие</th></tr>
+      {% for b in bookings %}
+        <tr><td><b>{{ b.subject }}</b><br><span class="mut">Репетитор: {{ b.tutor }} · {{ b.lesson_at.strftime('%d.%m.%Y %H:%M') }}</span></td>
+          <td class="price">{{ b.price }} ₽</td>
+          <td><span class="badge {{ badges[b.status] }}">{{ labels[b.status] }}</span></td>
+          <td>
+            {% if b.status == 'awaiting_payment' %}
+              <form class="inline" data-api="/api/payments/" data-next="gateway"><input type="hidden" name="booking_id" value="{{ b.id }}" data-type="int"><button class="btn sm">Оплатить</button></form>
+            {% endif %}
+            {% if b.status in ['awaiting_payment', 'paid'] %}
+              <form class="inline" data-api="/api/bookings/{{ b.id }}/cancel"><input name="reason" placeholder="Причина" required style="width:110px"><button class="btn sm sec">Отменить</button></form>
+            {% endif %}
+            {% if b.status == 'done' and not b.reviewed %}
+              <form class="inline" data-api="/api/reviews/"><input type="hidden" name="booking_id" value="{{ b.id }}" data-type="int">
+                <select name="rating" data-type="int">{% for i in range(5, 0, -1) %}<option>{{ i }}</option>{% endfor %}</select>
+                <input name="text" placeholder="Отзыв" required style="width:120px"><button class="btn sm">Оставить отзыв</button></form>
+            {% endif %}
+          </td></tr>
+      {% else %}<tr><td colspan="4" class="mut">Бронирований пока нет</td></tr>{% endfor %}
+      </table>
+    </div>
+    <div class="blk">
+      <h2>Мои заявки</h2>
+      <table><tr><th>Заявка</th><th>Статус</th><th>Действие</th></tr>
+      {% for r in requests %}
+        <tr><td>{{ r.subject }} · {{ r.tutor }} · {{ r.desired_at.strftime('%d.%m.%Y %H:%M') }}</td>
+          <td><span class="badge {{ badges[r.status] }}">{{ labels[r.status] }}</span></td>
+          <td class="row">
+            <a class="btn sm sec" href="/messages/{{ r.id }}">Сообщения</a>
+            {% if r.status == 'accepted' and not r.booked %}
+              <form class="inline" data-api="/api/bookings/"><input type="hidden" name="request_id" value="{{ r.id }}" data-type="int">
+                <select name="slot_id" data-type="int">{% for s in r.slots %}<option value="{{ s.id }}">{{ days[s.day_of_week] }} {{ s.time_from }}</option>{% endfor %}</select>
+                <input type="date" name="lesson_date" required><button class="btn sm">Забронировать</button></form>
+            {% endif %}
+          </td></tr>
+      {% else %}<tr><td colspan="3" class="mut">Заявок пока нет. Найдите репетитора в каталоге.</td></tr>{% endfor %}
+      </table>
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:14px">
+    {% if failed %}<div class="blk alert"><h2 style="color:#C0392B">Ошибка оплаты</h2>Платёж за бронь №{{ failed.booking_id }} отклонён платёжной системой. Бронь сохранена, оплату можно повторить.</div>{% endif %}
+    <div class="blk list"><h2>Уведомления</h2>
+      {% for n in notifications %}<div>{{ n.text }}</div>{% else %}<div class="mut">Уведомлений нет</div>{% endfor %}
+    </div>
+    <div class="blk"><h2>Последняя оплата</h2>
+      {% if last_payment %}<div class="price">{{ last_payment.amount }} ₽</div>
+        <span class="mut">Бронь №{{ last_payment.booking_id }}</span> <span class="badge {{ badges[last_payment.status] }}">{{ labels[last_payment.status] }}</span>
+      {% else %}<span class="mut">Оплат пока нет</span>{% endif %}
+    </div>
+  </div>
+</main>
+{% endblock %}
