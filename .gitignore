@@ -7,3 +7,4 @@ store/
 tutors/*.db
 tutors/reports/
 .pytest_cache/
+tutors/.env.prod 
